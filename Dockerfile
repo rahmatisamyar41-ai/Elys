@@ -34,4 +34,8 @@ COPY . /data/Elys
 
 RUN pip install --no-cache-dir --no-warn-script-location --disable-pip-version-check --upgrade -r requirements.txt
 
+# Modules install dependencies with `pip --user`; Python only adds that directory
+# to sys.path if it already exists at startup
+RUN python -c "import os, site; os.makedirs(site.getusersitepackages(), exist_ok=True)"
+
 CMD ["python", "-m", "elys", "--root"]
