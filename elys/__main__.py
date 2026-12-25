@@ -28,7 +28,8 @@ from pathlib import Path
 
 from ._internal import restart
 
-if "--no-git" in sys.argv:
+# Source snapshots (e.g. Railway builds) ship without .git, so self-update can't work
+if "--no-git" in sys.argv or not (Path(__file__).resolve().parents[1] / ".git").exists():
     os.environ["ELYS_NO_GIT"] = "1"
 
 

@@ -908,6 +908,10 @@ class UpdaterMod(loader.Module):
         msg_obj: InlineCall | Message,
         hard: bool = False,
     ):
+        if NO_GIT:
+            await utils.answer(msg_obj, "<b>Git is disabled.</b>")
+            return
+
         if hard:
             try:
 
@@ -965,11 +969,12 @@ class UpdaterMod(loader.Module):
         with contextlib.suppress(Exception):
             await self.update_complete()
 
-        try:
-            with git.Repo():
-                pass
-        except Exception as e:
-            raise loader.LoadError("Can't load due to repo init error") from e
+        if not NO_GIT:
+            try:
+                with git.Repo():
+                    pass
+            except Exception as e:
+                raise loader.LoadError("Can't load due to repo init error") from e
 
         if not self.get("autoupdate_answered"):
             self.set("autoupdate_answered", self.get("autoupdate", False))
@@ -999,7 +1004,11 @@ class UpdaterMod(loader.Module):
 
             self.set("do_not_create", True)
 
-        if not self.config["autoupdate"] and not self.get("autoupdate_answered", False):
+        if (
+            not NO_GIT
+            and not self.config["autoupdate"]
+            and not self.get("autoupdate_answered", False)
+        ):
             await self.inline.bot.send_photo(
                 self.tg_id,
                 photo="https://raw.githubusercontent.com/ZavozDevs/assets/main/elys_userbot/unit_alpha.png",
